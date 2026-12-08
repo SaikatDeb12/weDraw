@@ -1,4 +1,8 @@
-import { signInschema, signUpSchema } from "@repo/common/config";
+import {
+    createRoomSchema,
+    signInschema,
+    signUpSchema,
+} from "@repo/common/types";
 import { Request, Response } from "express";
 
 export const authController = {
@@ -38,5 +42,17 @@ export const authController = {
                 message: "failed to signin user",
             });
         }
+    },
+    createRoom: async (req: Request, res: Response) => {
+        try {
+            const body = req.body;
+            const { success, error, data } = createRoomSchema.safeParse(body);
+            if (!success) {
+                return res.status(400).json({
+                    message: "invalid request body",
+                    error: error,
+                });
+            }
+        } catch (error) { }
     },
 };
