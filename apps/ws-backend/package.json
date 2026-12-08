@@ -8,6 +8,7 @@
     },
     "dependencies": {
         "@repo/typescript-config": "workspace:*",
+        "@repo/backend-common": "workspace:*",
         "@types/jsonwebtoken": "^9.0.10",
         "@types/ws": "^8.18.2",
         "dotenv": "^18.0.10",

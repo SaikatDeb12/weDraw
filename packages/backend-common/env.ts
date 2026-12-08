@@ -5,3 +5,5 @@ const envSchema = z.object({
 });
 
 export const env = envSchema.parse(process.env);
+// when we are exporting something we need to write this is package.json
+// "exports": { "./config": "./env.ts" },

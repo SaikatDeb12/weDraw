@@ -1,7 +1,7 @@
 import express from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
-import { env } from "./lib/env.js";
+import { env } from "@repo/backend-common/config";
 
 const app = express();
 app.use(express.json());

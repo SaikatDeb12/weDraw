@@ -1,8 +1,11 @@
 {
-    "name": "backend-common",
+    "name": "@repo/backend-common",
     "private": true,
     "scripts": {
         "typecheck": "bun check"
+    },
+    "exports": {
+        "./config": "./env.ts"
     },
     "devDependencies": {
         "@types/bun": "latest",
