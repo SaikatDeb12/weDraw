@@ -1,0 +1,4 @@
+{
+    "extends" : "@repo/typescript-config/base.json",
+}
+// keeping all the compiler options and ts-configs shared from base.json
