@@ -1,0 +1,22 @@
+{
+    "name": "@repo/common",
+    "module": "index.ts",
+    "type": "module",
+    "private": true,
+    "scripts": {
+        "typecheck": "bun check"
+    },
+    "exports": {
+        "./config": "./types.ts"
+    },
+    "devDependencies": {
+        "@types/bun": "latest",
+        "@repo/typescript-config": "workspace:*"
+    },
+    "peerDependencies": {
+        "typescript": "^7"
+    },
+    "dependencies": {
+        "zod": "^4.6.7"
+    }
+}

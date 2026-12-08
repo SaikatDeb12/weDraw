@@ -9,6 +9,7 @@
     "dependencies": {
         "@repo/typescript-config": "workspace:*",
         "@repo/backend-common": "workspace:*",
+        "@repo/common": "workspace:*",
         "@types/cookie-parser": "^1.4.10",
         "@types/cors": "^2.8.19",
         "@types/express": "^5.0.6",

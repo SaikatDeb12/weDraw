@@ -1,5 +1,5 @@
+import { signInschema, signUpSchema } from "@repo/common/config";
 import { Request, Response } from "express";
-import { signUpSchema } from "../utils/auth.js";
 
 export const authController = {
     signUp: async (req: Request, res: Response) => {
@@ -23,6 +23,15 @@ export const authController = {
     },
     signIn: async (req: Request, res: Response) => {
         try {
+            const body = req.body();
+            const { success, error, data } = signInschema.safeParse(body);
+            if (!success) {
+                return res.status(400).json({
+                    message: "invalid request body",
+                    error: error,
+                });
+            }
+            const { email, password } = data;
         } catch (error) {
             console.log("signin failed with error : ", error);
             return res.status(500).json({
