@@ -3,6 +3,9 @@
     "module": "index.ts",
     "type": "module",
     "private": true,
+    "exports": {
+        ".": "./src/index.ts"
+    },
     "scripts": {
         "typecheck": "bun check",
         "contract:emit": "prisma contract emit"
@@ -10,6 +13,7 @@
     "devDependencies": {
         "@types/bun": "latest",
         "@repo/typescript-config": "workspace:*",
+        "@repo/backend-common": "workspace:*",
         "prisma": "^8.0.0-rc.41"
     },
     "peerDependencies": {
