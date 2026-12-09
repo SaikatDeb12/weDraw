@@ -4,12 +4,14 @@
     "type": "module",
     "private": true,
     "scripts": {
-        "typecheck": "bun check"
+        "typecheck": "bun check",
+        "dev": "bun --env-file=../../packages/backend-common/.env run ./src/index.ts"
     },
     "dependencies": {
         "@repo/typescript-config": "workspace:*",
         "@repo/backend-common": "workspace:*",
         "@repo/common": "workspace:*",
+        "@repo/db": "workspace:*",
         "@types/cookie-parser": "^1.4.10",
         "@types/cors": "^2.8.19",
         "@types/express": "^5.0.6",

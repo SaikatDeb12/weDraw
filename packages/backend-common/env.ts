@@ -1,8 +1,9 @@
 import * as z from "zod";
+import "dotenv/config";
 const envSchema = z.object({
     JWT_Secret: z.string(),
     PORT: z.coerce.string(),
-    DATABASE_URL: z.string().length(32),
+    DATABASE_URL: z.string(),
 });
 
 export const env = envSchema.parse(process.env);

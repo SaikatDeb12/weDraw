@@ -4,6 +4,7 @@ import {
     signUpSchema,
 } from "@repo/common/types";
 import { Request, Response } from "express";
+import { db } from "@repo/db";
 
 export const authController = {
     signUp: async (req: Request, res: Response) => {
@@ -18,6 +19,10 @@ export const authController = {
             }
             const { username, email, password } = data;
             // here need to check if the username/email already exists or not
+            const isExists = await db.orm.public.User.all();
+            if (isExists) {
+                console.log("got the users table");
+            }
         } catch (error) {
             console.log("signup failed with error : ", error);
             return res.status(500).json({

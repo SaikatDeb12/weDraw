@@ -4,7 +4,8 @@
     "type": "module",
     "private": true,
     "scripts": {
-        "typecheck": "bun check"
+        "typecheck": "bun check",
+        "dev": "bun --env-file=../../packages/backend-common/.env run ./src/index.ts"
     },
     "dependencies": {
         "@repo/typescript-config": "workspace:*",

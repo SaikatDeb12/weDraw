@@ -1,6 +1,6 @@
 import { WebSocketServer } from "ws";
 import jwt, { type JwtPayload } from "jsonwebtoken";
-import { env } from "./lib/env.js";
+import { env } from "@repo/backend-common/config";
 
 const wss = new WebSocketServer({ port: 8001 });
 
