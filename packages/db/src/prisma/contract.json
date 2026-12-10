@@ -23,6 +23,16 @@
         "models": {
           "Chat": {
             "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -53,22 +63,6 @@
               }
             },
             "relations": {
-              "admin": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "userId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "User",
-                  "namespace": "public"
-                }
-              },
               "room": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -84,10 +78,29 @@
                   "model": "Room",
                   "namespace": "public"
                 }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
               "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -307,6 +320,18 @@
           "table": {
             "Chat": {
               "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -373,6 +398,15 @@
                 }
               ],
               "indexes": [
+                {
+                  "columns": [
+                    "roomId",
+                    "createdAt"
+                  ],
+                  "name": "Chat_roomId_createdAt_idx_71ac5cd0",
+                  "prefix": "Chat_roomId_createdAt_idx",
+                  "unique": false
+                },
                 {
                   "columns": [
                     "roomId"
@@ -467,7 +501,13 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "slug"
+                  ]
+                }
+              ]
             },
             "User": {
               "columns": {
@@ -505,6 +545,10 @@
                 "photo": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
                   "nullable": false
                 },
                 "username": {
@@ -525,6 +569,11 @@
                   "columns": [
                     "email"
                   ]
+                },
+                {
+                  "columns": [
+                    "username"
+                  ]
                 }
               ]
             }
@@ -534,7 +583,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "954fb255c6bad6ba229886db80fd1a8845f873242015f4d0cf15637c72f4e2a0"
+    "storageHash": "612967c36001b682e7a8d16ebc5d9a4b3ce0b01b1896a27a7031eda1b1ecb59e"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'954fb255c6bad6ba229886db80fd1a8845f873242015f4d0cf15637c72f4e2a0'>;
+  StorageHashBase<'612967c36001b682e7a8d16ebc5d9a4b3ce0b01b1896a27a7031eda1b1ecb59e'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -304,13 +304,14 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 
 export namespace Models {
   export type public_Chat = {
+    createdAt: FieldOutputTypes['public']['Chat']['createdAt'];
     id: FieldOutputTypes['public']['Chat']['id'];
     message: FieldOutputTypes['public']['Chat']['message'];
     roomId: FieldOutputTypes['public']['Chat']['roomId'];
     userId: FieldOutputTypes['public']['Chat']['userId'];
-    admin: public_User;
     room: public_Room;
-    readonly [RelationKeys]?: 'admin' | 'room';
+    user: public_User;
+    readonly [RelationKeys]?: 'room' | 'user';
   };
   export type public_Room = {
     adminId: FieldOutputTypes['public']['Room']['adminId'];
@@ -362,6 +363,14 @@ type ContractBase = Omit<
           readonly table: {
             readonly Chat: {
               columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -394,6 +403,12 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
               indexes: readonly [
+                {
+                  readonly name: 'Chat_roomId_createdAt_idx_71ac5cd0';
+                  readonly prefix: 'Chat_roomId_createdAt_idx';
+                  readonly columns: readonly ['roomId', 'createdAt'];
+                  readonly unique: false;
+                },
                 {
                   readonly name: 'Chat_roomId_idx_fe51d647';
                   readonly prefix: 'Chat_roomId_idx';
@@ -468,7 +483,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['slug'] }];
               indexes: readonly [
                 {
                   readonly name: 'Room_adminId_idx_530179db';
@@ -528,6 +543,10 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
                   readonly many: false;
                 };
                 readonly username: {
@@ -538,7 +557,10 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['email'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['email'] },
+                { readonly columns: readonly ['username'] },
+              ];
               indexes: readonly [];
               foreignKeys: readonly [];
             };
@@ -563,6 +585,14 @@ type ContractBase = Omit<
         readonly models: {
           readonly Chat: {
             readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -581,15 +611,6 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
-              readonly admin: {
-                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['userId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
               readonly room: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Room' };
                 readonly cardinality: 'N:1';
@@ -599,11 +620,21 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'Chat';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
                 readonly message: { readonly column: 'message' };
                 readonly roomId: { readonly column: 'roomId' };

@@ -2,10 +2,10 @@
 
 model User {
     id          Int         @id @default(autoincrement())
-    email       String      @unique 
-    username    String
+    email       String      @unique
+    username    String      @unique
     password    String
-    photo       String
+    photo       String      @default("")
     createdAt   DateTime    @default(now())
     rooms       Room[]
     chat        Chat[]
@@ -13,8 +13,8 @@ model User {
 
 model Room {
     id          Int         @id @default(autoincrement())
-    slug        String
-    createdAt   DateTime    @default(now()) 
+    slug        String      @unique
+    createdAt   DateTime    @default(now())
     adminId     Int
     admin       User        @relation(fields: [adminId], references: [id])
     chat        Chat[]
@@ -23,9 +23,10 @@ model Room {
 model Chat {
     id          Int         @id @default(autoincrement())
     message     String
+    createdAt   DateTime    @default(now())
     userId      Int
     roomId      Int
-    room        Room        @relation(fields : [roomId], references : [id])
-    admin       User        @relation(fields : [userId], references : [id])
+    user        User        @relation(fields: [userId], references: [id])
+    room        Room        @relation(fields: [roomId], references: [id])
+    @@index([roomId, createdAt])
 }
-
