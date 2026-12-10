@@ -1,10 +1,14 @@
 {
     "$schema": "https://turborepo.dev/schema.json",
     "ui": "tui",
+    "globalEnv": [
+        "DATABASE_URL"
+    ],
     "tasks": {
         "build": {
             "dependsOn": [
-                "^build"
+                "^build",
+                "^contract:emit"
             ],
             "inputs": [
                 "$TURBO_DEFAULT$",
@@ -23,17 +27,38 @@
         },
         "check-types": {
             "dependsOn": [
-                "^check-types"
+                "^check-types",
+                "^contract:emit"
             ]
         },
         "dev": {
+            "dependsOn": [
+                "^contract:emit"
+            ],
             "cache": false,
-            "persistent": true,
-            "env": [
-                "JWT_Secret",
-                "PORT",
-                "DATABASE_URL"
+            "persistent": true
+        },
+        "contract:emit": {
+            "inputs": [
+                "src/prisma/contract.prisma",
+                "prisma.config.ts"
+            ],
+            "outputs": [
+                "src/prisma/contract.json",
+                "src/prisma/contract.d.ts"
             ]
+        },
+        "migration:plan": {
+            "dependsOn": [
+                "contract:emit"
+            ],
+            "cache": false
+        },
+        "db:migrate": {
+            "cache": false
+        },
+        "db:deploy": {
+            "cache": false
         }
     }
 }

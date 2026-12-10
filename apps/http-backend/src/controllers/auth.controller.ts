@@ -20,9 +20,14 @@ export const authController = {
             const { username, email, password } = data;
             // here need to check if the username/email already exists or not
             const isExists = await db.orm.public.User.all();
-            if (isExists) {
-                console.log("got the users table");
-            }
+
+            // if exists then we return
+            //
+            // if not exists we first hash the password using bcryptjs
+            //
+            // after hashing the password we then create a new record in db
+            //
+            // then we create a session, with jwt access and refresh token
         } catch (error) {
             console.log("signup failed with error : ", error);
             return res.status(500).json({
