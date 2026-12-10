@@ -3,9 +3,6 @@ import jwt from "jsonwebtoken";
 import { env } from "@repo/backend-common/config";
 import { CookieOptions } from "express";
 
-// const ACCESS_TOKEN_SECRET = env.ACCESS_TOKEN_SECRET;
-// const REFRESH_TOKEN_SECRET = env.REFRESH_TOKEN_SECRET;
-
 const ACCESS_TOKEN = "accessToken";
 const REFRESH_TOKEN = "refreshToken";
 
@@ -35,4 +32,10 @@ export const createSession = async (res: Response, userId: number) => {
         ...cookieOptions,
         maxAge: 7 * 24 * 60 * 60 * 1000,
     });
+};
+
+export const clearSession = (res: Response) => {
+    res.clearCookie(ACCESS_TOKEN, cookieOptions);
+    res.clearCookie(REFRESH_TOKEN, cookieOptions);
+    res.clearCookie(REFRESH_TOKEN, cookieOptions);
 };
