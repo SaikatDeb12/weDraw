@@ -5,6 +5,8 @@ import {
 } from "@repo/common/types";
 import { Request, Response } from "express";
 import { db } from "@repo/db";
+import bcrypt from "bcryptjs";
+import { createSession } from "../utils/session";
 
 export const authController = {
     signUp: async (req: Request, res: Response) => {
@@ -18,16 +20,32 @@ export const authController = {
                 });
             }
             const { username, email, password } = data;
-            // here need to check if the username/email already exists or not
-            const isExists = await db.orm.public.User.all();
+            const [isExistEmail, isExistsUsername] = await Promise.all([
+                db.orm.public.User.where({ email }).first(),
+                db.orm.public.User.where({ username }).first(),
+            ]);
 
-            // if exists then we return
-            //
-            // if not exists we first hash the password using bcryptjs
-            //
-            // after hashing the password we then create a new record in db
-            //
-            // then we create a session, with jwt access and refresh token
+            if (isExistEmail || isExistsUsername) {
+                return res.status(409).json({
+                    message: isExistEmail
+                        ? "email already exists"
+                        : "username already exists",
+                });
+            }
+
+            const hashedPassword = await bcrypt.hash(password, 10);
+            const newUser = await db.orm.public.User.create({
+                username: username,
+                email: email,
+                password: hashedPassword,
+            });
+
+            await createSession(res, newUser.id);
+
+            return res.status(201).json({
+                message: "user successfully registered",
+                user: newUser,
+            });
         } catch (error) {
             console.log("signup failed with error : ", error);
             return res.status(500).json({
