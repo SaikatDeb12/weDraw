@@ -1,8 +1,4 @@
-import {
-    createRoomSchema,
-    signInschema,
-    signUpSchema,
-} from "@repo/common/types";
+import { signInschema, signUpSchema } from "@repo/common/types";
 import { Request, Response } from "express";
 import { db } from "@repo/db";
 import bcrypt from "bcryptjs";
@@ -55,7 +51,7 @@ export const authController = {
     },
     signIn: async (req: Request, res: Response) => {
         try {
-            const body = req.body();
+            const body = req.body;
             const { success, error, data } = signInschema.safeParse(body);
             if (!success) {
                 return res.status(400).json({
@@ -64,23 +60,37 @@ export const authController = {
                 });
             }
             const { email, password } = data;
+            const isEmailExists = await db.orm.public.User.where({
+                email,
+            }).first();
+            if (!isEmailExists) {
+                return res.status(404).json({
+                    message: "user not found",
+                });
+            }
+
+            const hashedPassword = isEmailExists.password;
+            const isValidPassword = await bcrypt.compare(
+                password,
+                hashedPassword,
+            );
+            if (!isValidPassword) {
+                return res.status(401).json({
+                    message: "incorrect password",
+                });
+            }
+
+            const userId = isEmailExists.id;
+            await createSession(res, userId);
+
+            return res.status(200).json({
+                message: "login successfully",
+            });
         } catch (error) {
             console.log("signin failed with error : ", error);
             return res.status(500).json({
                 message: "failed to signin user",
             });
         }
-    },
-    createRoom: async (req: Request, res: Response) => {
-        try {
-            const body = req.body;
-            const { success, error, data } = createRoomSchema.safeParse(body);
-            if (!success) {
-                return res.status(400).json({
-                    message: "invalid request body",
-                    error: error,
-                });
-            }
-        } catch (error) { }
     },
 };

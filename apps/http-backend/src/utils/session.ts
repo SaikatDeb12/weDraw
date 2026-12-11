@@ -3,8 +3,8 @@ import jwt from "jsonwebtoken";
 import { env } from "@repo/backend-common/config";
 import { CookieOptions } from "express";
 
-const ACCESS_TOKEN = "accessToken";
-const REFRESH_TOKEN = "refreshToken";
+export const ACCESS_TOKEN = "accessToken";
+export const REFRESH_TOKEN = "refreshToken";
 
 const cookieOptions: CookieOptions = {
     httpOnly: true,
