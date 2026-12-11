@@ -23,69 +23,100 @@ interface Users {
     ws: WebSocket;
 }
 
+type operationType = "join-room" | "leave-room" | "chat";
+
 interface IncomingData {
-    type: string;
+    type: operationType;
     roomId: number;
+    message: string;
 }
 
 const users: Users[] = [];
 
-function checkIsAuthenticated(token: string): string | null {
-    const decoded = jwt.verify(token, env.ACCESS_TOKEN_SECRET);
-    if (!decoded || typeof decoded == "string") {
+function checkIsAuthenticated(token: string): number | null {
+    try {
+        const decoded = jwt.verify(token, env.ACCESS_TOKEN_SECRET);
+        if (typeof decoded == "string") {
+            return null;
+        }
+        console.log("userId : ", decoded.userId);
+
+        return decoded.userId;
+    } catch {
         return null;
     }
-
-    return decoded.userId;
 }
 
 wss.on("connection", (ws, request) => {
     // first thing : extract token and check if they are login
-    const url = request.url;
-    if (!url) {
+    const cookies = request.headers.cookie;
+
+    if (!cookies) {
+        ws.close();
+        console.log("cookie not found");
         return;
     }
 
-    const queryParam = new URLSearchParams(url.split("?")[1]);
-    const token = queryParam.get("token");
-    if (!token) {
+    const accessToken = cookies
+        .split(";")
+        .find((cookie) => cookie.trim().startsWith("accessToken="))
+        ?.split("=")[1];
+
+    if (!accessToken) {
+        ws.close();
+        console.log("token not found");
         return;
     }
 
-    const userId = checkIsAuthenticated(token);
+    const userId = checkIsAuthenticated(accessToken);
+
     if (!userId) {
         ws.close();
+        console.log("invalid token");
         return;
     }
 
     users.push({
-        userId: Number(userId),
+        userId: userId,
         rooms: [],
         ws: ws,
     });
 
     // data : {type : "join-room", roomId : 123}
     ws.on("message", (data) => {
-        ws.on("message", (data) => {
-            // TODO: check for the format of the incoming data
-            const parsedData: IncomingData = JSON.parse(data.toString());
-            const validUser = users.find((user) => user.ws === ws);
-            if (!validUser) {
-                return;
-            }
+        // TODO: check for the format of the incoming data
+        const parsedData: IncomingData = JSON.parse(data.toString());
+        const validUser = users.find((user) => user.ws === ws);
+        if (!validUser) {
+            console.log("unauthorized user");
+            return;
+        }
 
-            if (parsedData.type === "join-room") {
-                const roomId = parsedData.roomId.toString();
-                if (!validUser.rooms.includes(roomId)) {
-                    validUser.rooms.push(roomId);
+        if (parsedData.type === "join-room") {
+            const roomId = parsedData.roomId.toString();
+            if (!validUser.rooms.includes(roomId)) {
+                validUser.rooms.push(roomId);
+            }
+        }
+        if (parsedData.type === "leave-room") {
+            const roomId = parsedData.roomId.toString();
+            validUser.rooms = validUser.rooms.filter((room) => room !== roomId);
+        }
+
+        if (parsedData.type == "chat") {
+            const roomId = parsedData.roomId.toString();
+            const message = parsedData.message;
+            users.forEach((user) => {
+                if (user.rooms.includes(roomId)) {
+                    user.ws.send(
+                        JSON.stringify({
+                            type: "chat",
+                            message: message,
+                            roomId: roomId,
+                        }),
+                    );
                 }
-            }
-            if (parsedData.type === "leave-room") {
-                const roomId = parsedData.roomId.toString();
-                validUser.rooms = validUser.rooms.filter(
-                    (room) => room !== roomId,
-                );
-            }
-        });
+            });
+        }
     });
 });
