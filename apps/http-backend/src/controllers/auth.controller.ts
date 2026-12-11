@@ -30,7 +30,12 @@ export const authController = {
             }
 
             const hashedPassword = await bcrypt.hash(password, 10);
-            const newUser = await db.orm.public.User.create({
+            const newUser = await db.orm.public.User.select(
+                "id",
+                "username",
+                "email",
+                "createdAt",
+            ).create({
                 username: username,
                 email: email,
                 password: hashedPassword,

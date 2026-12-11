@@ -1,4 +1,5 @@
 import { createRoomSchema } from "@repo/common/types";
+import { db } from "@repo/db";
 import { Request, Response } from "express";
 
 export const roomController = {
@@ -13,6 +14,23 @@ export const roomController = {
                 });
             }
             const { name } = data;
-        } catch (error) { }
+            const roomDetails = await db.orm.public.Room.select(
+                "id",
+                "slug",
+                "createdAt",
+            ).create({
+                slug: name,
+                adminId: Number(req.userId),
+            });
+
+            return res.status(201).json({
+                message: "room created",
+                room: roomDetails,
+            });
+        } catch (error) {
+            return res.status(400).json({
+                message: "room with this name already exists",
+            });
+        }
     },
 };
