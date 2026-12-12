@@ -1,7 +1,7 @@
 import WebSocket, { WebSocketServer } from "ws";
 import jwt from "jsonwebtoken";
 import { env } from "@repo/backend-common/config";
-
+import { db } from "@repo/db";
 const wss = new WebSocketServer({ port: 8001 });
 
 // format of the user's data
@@ -27,8 +27,8 @@ type operationType = "join-room" | "leave-room" | "chat";
 
 interface IncomingData {
     type: operationType;
-    roomId: number;
-    message: string;
+    roomId: string;
+    message?: string;
 }
 
 const users: Users[] = [];
@@ -83,40 +83,56 @@ wss.on("connection", (ws, request) => {
     });
 
     // data : {type : "join-room", roomId : 123}
-    ws.on("message", (data) => {
+    ws.on("message", async (data) => {
         // TODO: check for the format of the incoming data
-        const parsedData: IncomingData = JSON.parse(data.toString());
-        const validUser = users.find((user) => user.ws === ws);
-        if (!validUser) {
-            console.log("unauthorized user");
-            return;
-        }
-
-        if (parsedData.type === "join-room") {
-            const roomId = parsedData.roomId.toString();
-            if (!validUser.rooms.includes(roomId)) {
-                validUser.rooms.push(roomId);
+        try {
+            const parsedData: IncomingData = JSON.parse(data.toString());
+            const validUser = users.find((user) => user.ws === ws);
+            if (!validUser) {
+                console.log("unauthorized user");
+                return;
             }
-        }
-        if (parsedData.type === "leave-room") {
-            const roomId = parsedData.roomId.toString();
-            validUser.rooms = validUser.rooms.filter((room) => room !== roomId);
-        }
 
-        if (parsedData.type == "chat") {
-            const roomId = parsedData.roomId.toString();
-            const message = parsedData.message;
-            users.forEach((user) => {
-                if (user.rooms.includes(roomId)) {
-                    user.ws.send(
-                        JSON.stringify({
-                            type: "chat",
-                            message: message,
-                            roomId: roomId,
-                        }),
-                    );
+            if (parsedData.type === "join-room") {
+                const roomId = parsedData.roomId.toString();
+                if (!validUser.rooms.includes(roomId)) {
+                    validUser.rooms.push(roomId);
                 }
-            });
+                console.log("user details", validUser.userId, validUser.rooms);
+            }
+            if (parsedData.type === "leave-room") {
+                const roomId = parsedData.roomId.toString();
+                validUser.rooms = validUser.rooms.filter(
+                    (room) => room !== roomId,
+                );
+                console.log("user details", validUser.userId, validUser.rooms);
+            }
+
+            if (parsedData.type == "chat") {
+                const roomId = parsedData.roomId;
+                const message = parsedData.message;
+
+                await db.orm.public.Chat.create({
+                    userId: validUser.userId,
+                    roomId: Number(roomId),
+                    message: message ? message : "",
+                });
+                users.forEach((user) => {
+                    if (user.rooms.includes(roomId.toString())) {
+                        user.ws.send(
+                            JSON.stringify({
+                                type: "chat",
+                                message: message,
+                                roomId: roomId,
+                            }),
+                        );
+                    }
+                });
+                console.log("user details", validUser.userId, validUser.rooms);
+            }
+        } catch (error) {
+            console.log("Error occurred!", error);
+            return;
         }
     });
 });
