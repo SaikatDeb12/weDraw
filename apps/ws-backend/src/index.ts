@@ -19,7 +19,7 @@ const wss = new WebSocketServer({ port: 8001 });
 
 interface Users {
     userId: number;
-    rooms: string[];
+    rooms: number[];
     ws: WebSocket;
 }
 
@@ -27,7 +27,7 @@ type operationType = "join-room" | "leave-room" | "chat";
 
 interface IncomingData {
     type: operationType;
-    roomId: string;
+    roomId: number;
     message?: string;
 }
 
@@ -94,14 +94,14 @@ wss.on("connection", (ws, request) => {
             }
 
             if (parsedData.type === "join-room") {
-                const roomId = parsedData.roomId.toString();
+                const roomId = parsedData.roomId;
                 if (!validUser.rooms.includes(roomId)) {
                     validUser.rooms.push(roomId);
                 }
                 console.log("user details", validUser.userId, validUser.rooms);
             }
             if (parsedData.type === "leave-room") {
-                const roomId = parsedData.roomId.toString();
+                const roomId = parsedData.roomId;
                 validUser.rooms = validUser.rooms.filter(
                     (room) => room !== roomId,
                 );
@@ -118,7 +118,7 @@ wss.on("connection", (ws, request) => {
                     message: message ? message : "",
                 });
                 users.forEach((user) => {
-                    if (user.rooms.includes(roomId.toString())) {
+                    if (user.rooms.includes(roomId)) {
                         user.ws.send(
                             JSON.stringify({
                                 type: "chat",
