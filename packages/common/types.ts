@@ -14,3 +14,7 @@ export const signInschema = z.object({
 export const createRoomSchema = z.object({
     name: z.string().min(3).max(20),
 });
+
+export const getSlugSchema = z.object({
+    slug: z.string(),
+});

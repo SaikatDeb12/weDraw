@@ -7,7 +7,10 @@ export const chatController = {
             const roomId = Number(req.params.roomId);
             const messages = await db.orm.public.Chat.where({
                 roomId: roomId,
-            }).all();
+            })
+                .orderBy([(ele) => ele.id.desc()])
+                .limit(10)
+                .all();
             return res.status(200).json({
                 message: "fetched all records",
                 chats: messages,
