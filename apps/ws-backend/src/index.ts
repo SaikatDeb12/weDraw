@@ -98,6 +98,7 @@ wss.on("connection", (ws, request) => {
                 if (!validUser.rooms.includes(roomId)) {
                     validUser.rooms.push(roomId);
                 }
+                ws.send(`joined the room with id : ${roomId}`);
                 console.log("user details", validUser.userId, validUser.rooms);
             }
             if (parsedData.type === "leave-room") {
@@ -105,6 +106,7 @@ wss.on("connection", (ws, request) => {
                 validUser.rooms = validUser.rooms.filter(
                     (room) => room !== roomId,
                 );
+                ws.send(`left the room with id : ${roomId}`);
                 console.log("user details", validUser.userId, validUser.rooms);
             }
 
@@ -112,6 +114,8 @@ wss.on("connection", (ws, request) => {
                 const roomId = parsedData.roomId;
                 const message = parsedData.message;
 
+                // yeah, db call may fail, so better
+                // use queue and then through pipeline can go to db eventually
                 await db.orm.public.Chat.create({
                     userId: validUser.userId,
                     roomId: Number(roomId),
