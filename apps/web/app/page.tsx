@@ -1,33 +1,27 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-type MessagesType = String[];
-
 export default function Home() {
-    const [messageInput, setMessageInput] = useState<string>("");
-    const [messages, setMessages] = useState<MessagesType>([]);
+    const [slug, setSlug] = useState<string>("");
+    const router = useRouter();
     return (
-        <div>
-            <h2>Chat App</h2>
+        <div className="h-screen w-full flex flex-col justify-center items-center bg-neutral-100 gap-2">
+            <h2>Join Room</h2>
             <input
-                placeholder="enter message"
-                value={messageInput}
-                onChange={(event) => setMessageInput(event.target.value)}
+                className="border border-neutral-200"
+                placeholder="room name"
+                value={slug}
+                onChange={(event) => setSlug(event.target.value)}
             />
             <button
-                className="px-8 py-4"
+                className="px-2 py-1 bg-neutral-400 border rounded-sm"
                 onClick={() => {
-                    (setMessages((value) => [...value, messageInput]),
-                        setMessageInput(""));
+                    (router.push(`/room/${slug}`), setSlug(""));
                 }}
             >
-                Send
+                Join
             </button>
-            <p>
-                {messages.map((message) => {
-                    return <p>{message}</p>;
-                })}
-            </p>
         </div>
     );
 }
