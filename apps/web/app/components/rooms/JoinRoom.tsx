@@ -1,20 +1,15 @@
 "use client";
 
-import { useState } from "react";
 import * as z from "zod";
-import { useForm } from "react-hook-form";
-import { responseType, slugSchema } from "@repo/common/types";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { useState } from "react";
+import { ResponseType, slugSchema } from "@repo/common/types";
 import { api } from "../../lib/api";
 import { useRouter } from "next/navigation";
 
 type FormType = z.infer<typeof slugSchema>;
-
 export const JoinRoom = () => {
-    const [slug, setSlug] = useState<string>("");
-    const router = useRouter();
-    // errors thrown from axios
-    const [serverErrors, setServerErrors] = useState("");
     const {
         register,
         handleSubmit,
@@ -23,37 +18,42 @@ export const JoinRoom = () => {
         resolver: zodResolver(slugSchema),
         defaultValues: { slug: "" },
     });
+    const [slug, setSlug] = useState("");
+    const [submitError, setSubmitError] = useState<string>("");
+    const router = useRouter();
 
-    const onSubmit = async (values: FormType) => {
+    const handleJoin = async (formValues: FormType) => {
         try {
-            setServerErrors("");
-            const res = await api.get<responseType>(
-                `/room/${values.slug.trim()}`,
-            );
-            router.push(`/room/${res.data.roomId}`);
+            const { slug } = formValues;
+            const res = await api.get<ResponseType>(`/room/${slug}`);
+            const roomId = res.data.roomId;
+            router.push(`/room/${roomId}`);
         } catch {
-            setServerErrors("failed to join room");
+            setSubmitError("failed to connect to room");
+            return;
         }
     };
 
     return (
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-2">
+        <form
+            onSubmit={handleSubmit(handleJoin)}
+            className="h-screen w-full flex flex-col justify-center items-center gap-2"
+        >
             <input
-                value={slug}
                 {...register("slug")}
-                onChange={(input) => setSlug(input.target.value)}
                 placeholder="enter room name"
+                value={slug}
+                onChange={(event) => setSlug(event.target.value)}
             />
-            {errors.slug && (
-                <p className="text-red-500 text-sm">{errors.slug.message}</p>
+            {errors && (
+                <p className="text-sm text-red-500">{errors.slug?.message}</p>
             )}
-            {serverErrors && (
-                <p className="text-red-500 text-sm">{serverErrors}</p>
+            {submitError && (
+                <p className="text-sm text-red-500">{submitError}</p>
             )}
             <button
+                className="px-2 py-1 bg-neutral-400 rounded-sm"
                 type="submit"
-                disabled={isSubmitting}
-                className="bg-neutral-200 px-2 py-1 text-white rounded-md disabled:opacity-50"
             >
                 {isSubmitting ? "Joining..." : "Join"}
             </button>

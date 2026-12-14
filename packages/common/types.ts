@@ -24,4 +24,4 @@ const responseSchema = z.object({
     roomId: z.number().optional(),
 });
 
-export type responseType = z.infer<typeof responseSchema>;
+export type ResponseType = z.infer<typeof responseSchema>;
