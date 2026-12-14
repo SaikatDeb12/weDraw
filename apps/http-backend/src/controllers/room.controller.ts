@@ -1,4 +1,4 @@
-import { createRoomSchema, getSlugSchema } from "@repo/common/types";
+import { createRoomSchema, slugSchema } from "@repo/common/types";
 import { db } from "@repo/db";
 import { Request, Response } from "express";
 
@@ -35,22 +35,19 @@ export const roomController = {
     },
     getRoomId: async (req: Request, res: Response) => {
         try {
-            const body = req.body;
-            const { success, error, data } = getSlugSchema.safeParse(body);
+            const { success, error, data } = slugSchema.safeParse(req.params);
             if (!success) {
-                console.log("invalid slug : ", error);
-                res.status(400).json({
-                    message: "invalid input",
+                return res.status(400).json({
+                    message: "invalid room slug",
                     error: error,
                 });
-                return;
             }
 
             const { slug } = data;
-            const isAvailable = await db.orm.public.Room.where({
+            const room = await db.orm.public.Room.where({
                 slug: slug,
             }).first();
-            if (!isAvailable) {
+            if (!room) {
                 return res.status(404).json({
                     message: "no such room found",
                 });
@@ -58,7 +55,7 @@ export const roomController = {
 
             return res.status(200).json({
                 message: "room found",
-                roomId: isAvailable.id,
+                roomId: room.id,
             });
         } catch (error) {
             console.log("error getting the room", error);

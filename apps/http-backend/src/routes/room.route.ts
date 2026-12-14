@@ -6,4 +6,4 @@ const { createRoom, getRoomId } = roomController;
 
 export const roomRouter: ExpressRouter = Router();
 roomRouter.post("/", authMiddleware, createRoom);
-roomRouter.post("/get-roomId", authMiddleware, getRoomId);
+roomRouter.get("/:slug", authMiddleware, getRoomId);
