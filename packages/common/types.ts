@@ -15,6 +15,13 @@ export const createRoomSchema = z.object({
     name: z.string().min(3).max(20),
 });
 
-export const getSlugSchema = z.object({
-    slug: z.string(),
+export const slugSchema = z.object({
+    slug: z.string().min(1),
 });
+
+const responseSchema = z.object({
+    message: z.string(),
+    roomId: z.number().optional(),
+});
+
+export type responseType = z.infer<typeof responseSchema>;
