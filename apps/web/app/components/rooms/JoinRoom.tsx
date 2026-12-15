@@ -18,7 +18,7 @@ export const JoinRoom = () => {
         resolver: zodResolver(slugSchema),
         defaultValues: { slug: "" },
     });
-    const [slug, setSlug] = useState("");
+    const [slug, setSlug] = useState<string>("");
     const [submitError, setSubmitError] = useState<string>("");
     const router = useRouter();
 
@@ -52,7 +52,7 @@ export const JoinRoom = () => {
                 <p className="text-sm text-red-500">{submitError}</p>
             )}
             <button
-                className="px-2 py-1 bg-neutral-400 rounded-sm"
+                className="px-2 py-1 bg-neutral-400 rounded-sm text-white"
                 type="submit"
             >
                 {isSubmitting ? "Joining..." : "Join"}
