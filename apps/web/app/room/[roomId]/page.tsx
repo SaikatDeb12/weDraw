@@ -3,6 +3,7 @@
 import { notFound, useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../../lib/api";
+import { useForm } from "react-hook-form";
 
 // TODO : to add these interfaces in the /common packages
 interface ChatMessage {
@@ -35,8 +36,7 @@ const ChatRoom = () => {
 
     const wsRef = useRef<WebSocket | null>(null);
     const roomId = Number(params.roomId);
-    console.log("roomId", roomId);
-    if (roomId <= 0) {
+    if (!Number.isSafeInteger(roomId) || roomId <= 0) {
         notFound();
     }
 
@@ -82,14 +82,22 @@ const ChatRoom = () => {
                     );
 
                     if (
-                        incoming.type == "leave-room" ||
-                        incoming.roomId != roomId
+                        incoming.type == "chat" ||
+                        incoming.roomId != roomId ||
+                        !incoming.chat
                     ) {
                         return;
                     }
 
                     // ading the current chat message
-                    setMessages((prev) => [...prev, incoming.chat!]);
+                    setMessages((prev) => {
+                        // Prevent duplicate messages
+                        if (prev.some((msg) => msg.id === incoming.chat!.id)) {
+                            return prev;
+                        }
+
+                        return [...prev, incoming.chat!];
+                    });
                 } catch { }
             };
             ws.onclose = () => setConnected(false);
@@ -105,8 +113,36 @@ const ChatRoom = () => {
         };
     }, [roomId]);
 
+    // send message :
+    const sendMessage = (data: { message: string }) => {
+        const ws = wsRef.current;
+
+        if (!data.message.trim() || ws?.readyState !== WebSocket.OPEN) {
+            return;
+        }
+
+        ws.send(
+            JSON.stringify({
+                type: "chat",
+                roomId,
+                message: data.message.trim(),
+            }),
+        );
+
+        reset();
+    };
+    const {
+        register,
+        handleSubmit,
+        reset,
+        formState: { errors, isSubmitting },
+    } = useForm<{ message: string }>();
+
     return (
-        <form className="h-screen w-full flex flex-col">
+        <form
+            className="h-screen w-full flex flex-col"
+            onSubmit={handleSubmit(sendMessage)}
+        >
             <header className="flex items-center border-b-0 p-2 shadow-[0_4px_6px_-4px] gap-1">
                 <h2 className="font-bold">{`Room #${roomId}`}</h2>
                 <span>
@@ -131,30 +167,36 @@ const ChatRoom = () => {
                     <p className="text-neutral-500">No messages yet.</p>
                 ) : (
                     messages.map((msg) => (
-                        <div key={msg.id} className="p-3">
+                        <div key={msg?.id} className="p-3">
                             <p className="text-xs text-neutral-500">
-                                User #{msg.userId}
+                                User #{msg?.userId}
                             </p>
-                            <p>{msg.message}</p>
+                            <p>{msg?.message}</p>
                             <p className="text-xs text-neutral-400">
-                                {new Date(msg.createdAt).toLocaleTimeString()}
+                                {new Date(msg?.createdAt).toLocaleTimeString()}
                             </p>
                         </div>
                     ))
                 )}
             </div>
-            <div className="flex gap-1">
+            <footer className="flex gap-1 items-center">
                 <input
-                    className="w-full m-2 p-1 rounded-md border"
-                    placeholder="enter your message"
+                    {...register("message")}
+                    placeholder="type your message..."
+                    className="w-full border p-1 m-2 rounded-md"
                 />
+                {errors && (
+                    <p className="text-sm text-red-500">
+                        {errors.message?.message}
+                    </p>
+                )}
                 <button
-                    className="bg-neutral-200 p-1 m-1 rounded-md"
+                    className="rounded-md bg-neutral-400 text-white m-1 p-1"
                     type="submit"
                 >
-                    Send
+                    {isSubmitting ? "Sending..." : "Send"}
                 </button>
-            </div>
+            </footer>
         </form>
     );
 };

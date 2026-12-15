@@ -116,7 +116,7 @@ wss.on("connection", (ws, request) => {
 
                 // yeah, db call may fail, so better
                 // use queue and then through pipeline can go to db eventually
-                await db.orm.public.Chat.create({
+                const savedChat = await db.orm.public.Chat.create({
                     userId: validUser.userId,
                     roomId: Number(roomId),
                     message: message ? message : "",
@@ -126,8 +126,8 @@ wss.on("connection", (ws, request) => {
                         user.ws.send(
                             JSON.stringify({
                                 type: "chat",
-                                message: message,
                                 roomId: roomId,
+                                chat: savedChat,
                             }),
                         );
                     }
