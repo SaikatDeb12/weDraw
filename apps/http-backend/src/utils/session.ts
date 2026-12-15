@@ -15,7 +15,7 @@ const cookieOptions: CookieOptions = {
 
 export const createSession = async (res: Response, userId: number) => {
     const accessToken = jwt.sign({ userId: userId }, env.ACCESS_TOKEN_SECRET, {
-        expiresIn: "15m",
+        expiresIn: "1d",
     });
     const refreshToken = jwt.sign(
         { userId: userId },

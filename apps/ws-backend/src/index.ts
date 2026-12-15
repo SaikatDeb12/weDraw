@@ -94,13 +94,15 @@ wss.on("connection", (ws, request) => {
             }
 
             if (parsedData.type === "join-room") {
-                const roomId = parsedData.roomId;
+                const roomId = Number(parsedData.roomId);
+
                 if (!validUser.rooms.includes(roomId)) {
                     validUser.rooms.push(roomId);
                 }
-                ws.send(`joined the room with id : ${roomId}`);
-                console.log("user details", validUser.userId, validUser.rooms);
+
+                ws.send(JSON.stringify({ type: "joined", roomId }));
             }
+
             if (parsedData.type === "leave-room") {
                 const roomId = parsedData.roomId;
                 validUser.rooms = validUser.rooms.filter(
@@ -111,32 +113,42 @@ wss.on("connection", (ws, request) => {
             }
 
             if (parsedData.type == "chat") {
-                const roomId = parsedData.roomId;
-                const message = parsedData.message;
+                const roomId = Number(parsedData.roomId);
+                const message = parsedData.message?.trim();
 
-                // yeah, db call may fail, so better
-                // use queue and then through pipeline can go to db eventually
+                if (!message || !validUser.rooms.includes(roomId)) return;
+
                 const savedChat = await db.orm.public.Chat.create({
                     userId: validUser.userId,
-                    roomId: Number(roomId),
-                    message: message ? message : "",
+                    roomId,
+                    message,
                 });
+
                 users.forEach((user) => {
                     if (user.rooms.includes(roomId)) {
                         user.ws.send(
                             JSON.stringify({
                                 type: "chat",
-                                roomId: roomId,
+                                roomId,
                                 chat: savedChat,
                             }),
                         );
                     }
                 });
-                console.log("user details", validUser.userId, validUser.rooms);
             }
         } catch (error) {
             console.log("Error occurred!", error);
             return;
         }
+    });
+
+    ws.on("close", () => {
+        const index = users.findIndex((user) => user.ws === ws);
+
+        if (index !== -1) {
+            users.splice(index, 1);
+        }
+
+        console.log(`User ${userId} disconnected`);
     });
 });

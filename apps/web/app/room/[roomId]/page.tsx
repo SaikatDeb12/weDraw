@@ -34,11 +34,18 @@ const ChatRoom = () => {
     const [connected, setConnected] = useState(false);
     const params = useParams<{ roomId: string }>();
 
+    //auto scroll
+    const bottomRef = useRef<HTMLDivElement>(null);
+
     const wsRef = useRef<WebSocket | null>(null);
     const roomId = Number(params.roomId);
     if (!Number.isSafeInteger(roomId) || roomId <= 0) {
         notFound();
     }
+
+    useEffect(() => {
+        bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, [messages]);
 
     useEffect(() => {
         let cancelled: boolean = false;
@@ -50,7 +57,7 @@ const ChatRoom = () => {
                 const res = await api.get<ChatResponse>(`/chat/${roomId}`);
                 const chats = res.data.chats;
                 if (!cancelled) {
-                    setMessages(chats ? chats : []);
+                    setMessages(chats ? [...chats].reverse() : []);
                 }
             } catch {
                 if (!cancelled) {
@@ -82,7 +89,7 @@ const ChatRoom = () => {
                     );
 
                     if (
-                        incoming.type == "chat" ||
+                        incoming.type != "chat" ||
                         incoming.roomId != roomId ||
                         !incoming.chat
                     ) {
@@ -131,6 +138,7 @@ const ChatRoom = () => {
 
         reset();
     };
+
     const {
         register,
         handleSubmit,
@@ -167,27 +175,32 @@ const ChatRoom = () => {
                     <p className="text-neutral-500">No messages yet.</p>
                 ) : (
                     messages.map((msg) => (
-                        <div key={msg?.id} className="p-3">
+                        <div key={msg.id} className="p-3">
                             <p className="text-xs text-neutral-500">
-                                User #{msg?.userId}
+                                User #{msg.userId}
                             </p>
-                            <p>{msg?.message}</p>
+
+                            <p>{msg.message}</p>
+
                             <p className="text-xs text-neutral-400">
-                                {new Date(msg?.createdAt).toLocaleTimeString()}
+                                {new Date(msg.createdAt).toLocaleTimeString()}
                             </p>
                         </div>
                     ))
                 )}
+                <div ref={bottomRef} />
             </div>
             <footer className="flex gap-1 items-center">
                 <input
-                    {...register("message")}
+                    {...register("message", {
+                        required: "message cannot be empty",
+                    })}
                     placeholder="type your message..."
                     className="w-full border p-1 m-2 rounded-md"
                 />
-                {errors && (
+                {errors.message && (
                     <p className="text-sm text-red-500">
-                        {errors.message?.message}
+                        {errors.message.message}
                     </p>
                 )}
                 <button
