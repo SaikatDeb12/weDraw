@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../../lib/api";
 import { useForm } from "react-hook-form";
 
-// TODO : to add these interfaces in the /common packages
 interface ChatMessage {
     id: number;
     message: string;

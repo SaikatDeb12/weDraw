@@ -67,3 +67,25 @@ export const shapeInputSchema = z.discriminatedUnion("type", [
 ]);
 
 export type InputShapeType = z.infer<typeof shapeInputSchema>;
+
+const roomId = z.number().int().positive();
+
+export const wsIncomingSchema = z.discriminatedUnion("type", [
+    z.object({ type: z.literal("join-room"), roomId: roomId }),
+    z.object({ type: z.literal("leave-room"), roomId: roomId }),
+    z.object({
+        type: z.literal("chat"),
+        roomId: roomId,
+        message: z.string().trim().min(1).max(1000),
+    }),
+    z.object({
+        type: z.literal("add-shape"),
+        roomId: roomId,
+        shape: shapeInputSchema,
+    }),
+    z.object({
+        type: z.literal("delete-shape"),
+        roomId: roomId,
+        shapeId: z.number().int().positive(),
+    }),
+]);
