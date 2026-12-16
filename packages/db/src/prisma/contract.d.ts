@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'612967c36001b682e7a8d16ebc5d9a4b3ce0b01b1896a27a7031eda1b1ecb59e'>;
+  StorageHashBase<'c14a23d1fed0f280bc9052231b7324409f42427462d0a47764a63819626d744c'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -320,7 +320,20 @@ export namespace Models {
     slug: FieldOutputTypes['public']['Room']['slug'];
     admin: public_User;
     chat: public_Chat[];
-    readonly [RelationKeys]?: 'admin' | 'chat';
+    shapes: public_Shape[];
+    readonly [RelationKeys]?: 'admin' | 'chat' | 'shapes';
+  };
+  export type public_Shape = {
+    color: FieldOutputTypes['public']['Shape']['color'];
+    createdAt: FieldOutputTypes['public']['Shape']['createdAt'];
+    data: FieldOutputTypes['public']['Shape']['data'];
+    id: FieldOutputTypes['public']['Shape']['id'];
+    roomId: FieldOutputTypes['public']['Shape']['roomId'];
+    type: FieldOutputTypes['public']['Shape']['type'];
+    userId: FieldOutputTypes['public']['Shape']['userId'];
+    room: public_Room;
+    user: public_User;
+    readonly [RelationKeys]?: 'room' | 'user';
   };
   export type public_User = {
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
@@ -331,7 +344,8 @@ export namespace Models {
     username: FieldOutputTypes['public']['User']['username'];
     chat: public_Chat[];
     rooms: public_Room[];
-    readonly [RelationKeys]?: 'chat' | 'rooms';
+    shapes: public_Shape[];
+    readonly [RelationKeys]?: 'chat' | 'rooms' | 'shapes';
   };
 }
 
@@ -339,6 +353,7 @@ export declare const models: {
   public: {
     Chat: Models.public_Chat;
     Room: Models.public_Room;
+    Shape: Models.public_Shape;
     User: Models.public_User;
   };
 };
@@ -507,6 +522,110 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly Shape: {
+              columns: {
+                readonly color: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', '#000000'>;
+                  };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly data: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly roomId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly type: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Shape_roomId_id_idx_4de6d13f';
+                  readonly prefix: 'Shape_roomId_id_idx';
+                  readonly columns: readonly ['roomId', 'id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Shape_roomId_idx_fe51d647';
+                  readonly prefix: 'Shape_roomId_idx';
+                  readonly columns: readonly ['roomId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Shape_userId_idx_a489d58a';
+                  readonly prefix: 'Shape_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Shape';
+                    readonly columns: readonly ['roomId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Room';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Shape';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly User: {
               columns: {
                 readonly createdAt: {
@@ -577,6 +696,7 @@ type ContractBase = Omit<
   readonly roots: {
     readonly Chat: { readonly namespace: 'public' & NamespaceId; readonly model: 'Chat' };
     readonly Room: { readonly namespace: 'public' & NamespaceId; readonly model: 'Room' };
+    readonly Shape: { readonly namespace: 'public' & NamespaceId; readonly model: 'Shape' };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
   };
   readonly domain: {
@@ -683,6 +803,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['roomId'];
                 };
               };
+              readonly shapes: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Shape';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['roomId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'Room';
@@ -692,6 +823,75 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
                 readonly slug: { readonly column: 'slug' };
+              };
+            };
+          };
+          readonly Shape: {
+            readonly fields: {
+              readonly color: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly data: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly roomId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly room: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Room' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['roomId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Shape';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly color: { readonly column: 'color' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly data: { readonly column: 'data' };
+                readonly id: { readonly column: 'id' };
+                readonly roomId: { readonly column: 'roomId' };
+                readonly type: { readonly column: 'type' };
+                readonly userId: { readonly column: 'userId' };
               };
             };
           };
@@ -741,6 +941,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['adminId'];
+                };
+              };
+              readonly shapes: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Shape';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
                 };
               };
             };

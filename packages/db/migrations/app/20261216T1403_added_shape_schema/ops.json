@@ -1,0 +1,299 @@
+[
+  {
+    "id": "table.Shape",
+    "label": "Create table \"Shape\"",
+    "summary": "Creates table \"Shape\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Shape"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Shape\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Shape\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Shape\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Shape\"",
+        "sql": "CREATE TABLE \"public\".\"Shape\" (\n  \"color\" text DEFAULT '#000000' NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"data\" json NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"roomId\" int4 NOT NULL,\n  \"type\" text NOT NULL,\n  \"userId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Shape\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Shape\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Shape\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.Shape.Shape_roomId_id_idx_4de6d13f",
+    "label": "Create index \"Shape_roomId_id_idx_4de6d13f\" on \"Shape\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Shape_roomId_id_idx_4de6d13f",
+        "table": "Shape"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Shape_roomId_id_idx_4de6d13f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Shape_roomId_id_idx_4de6d13f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Shape_roomId_id_idx_4de6d13f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Shape_roomId_id_idx_4de6d13f\"",
+        "sql": "CREATE INDEX \"Shape_roomId_id_idx_4de6d13f\" ON \"public\".\"Shape\" (\"roomId\", \"id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Shape_roomId_id_idx_4de6d13f\" exists on \"Shape\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Shape_roomId_id_idx_4de6d13f\"",
+          "i",
+          "I",
+          "\"public\".\"Shape\"",
+          "btree",
+          "[\"roomId\",\"id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Shape.Shape_roomId_idx_fe51d647",
+    "label": "Create index \"Shape_roomId_idx_fe51d647\" on \"Shape\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Shape_roomId_idx_fe51d647",
+        "table": "Shape"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Shape_roomId_idx_fe51d647\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Shape_roomId_idx_fe51d647\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Shape_roomId_idx_fe51d647\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Shape_roomId_idx_fe51d647\"",
+        "sql": "CREATE INDEX \"Shape_roomId_idx_fe51d647\" ON \"public\".\"Shape\" (\"roomId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Shape_roomId_idx_fe51d647\" exists on \"Shape\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Shape_roomId_idx_fe51d647\"",
+          "i",
+          "I",
+          "\"public\".\"Shape\"",
+          "btree",
+          "[\"roomId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Shape.Shape_userId_idx_a489d58a",
+    "label": "Create index \"Shape_userId_idx_a489d58a\" on \"Shape\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Shape_userId_idx_a489d58a",
+        "table": "Shape"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Shape_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Shape_userId_idx_a489d58a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Shape_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Shape_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"Shape_userId_idx_a489d58a\" ON \"public\".\"Shape\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Shape_userId_idx_a489d58a\" exists on \"Shape\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Shape_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"Shape\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Shape.Shape_roomId_fkey",
+    "label": "Add foreign key \"Shape_roomId_fkey\" on \"Shape\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Shape_roomId_fkey",
+        "table": "Shape"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Shape_roomId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Shape_roomId_fkey",
+          "public",
+          "\"public\".\"Shape\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Shape_roomId_fkey\" on \"Shape\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Shape_roomId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Shape\"\nADD CONSTRAINT \"Shape_roomId_fkey\"\nFOREIGN KEY (\"roomId\")\nREFERENCES \"public\".\"Room\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Shape_roomId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Shape_roomId_fkey",
+          "public",
+          "\"public\".\"Shape\"",
+          "f",
+          "[\"roomId\"]",
+          "\"public\".\"Room\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Shape.Shape_userId_fkey",
+    "label": "Add foreign key \"Shape_userId_fkey\" on \"Shape\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Shape_userId_fkey",
+        "table": "Shape"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Shape_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Shape_userId_fkey",
+          "public",
+          "\"public\".\"Shape\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Shape_userId_fkey\" on \"Shape\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Shape_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Shape\"\nADD CONSTRAINT \"Shape_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Shape_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Shape_userId_fkey",
+          "public",
+          "\"public\".\"Shape\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

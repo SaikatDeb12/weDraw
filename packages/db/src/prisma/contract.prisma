@@ -9,6 +9,7 @@ model User {
     createdAt   DateTime    @default(now())
     rooms       Room[]
     chat        Chat[]
+    shapes      Shape[]
 }
 
 model Room {
@@ -18,6 +19,7 @@ model Room {
     adminId     Int
     admin       User        @relation(fields: [adminId], references: [id])
     chat        Chat[]
+    shapes      Shape[]
 }
 
 model Chat {
@@ -29,4 +31,17 @@ model Chat {
     user        User        @relation(fields: [userId], references: [id])
     room        Room        @relation(fields: [roomId], references: [id])
     @@index([roomId, createdAt])
+}
+
+model Shape {
+    id          Int         @id @default(autoincrement())
+    type        String
+    data        Json
+    color       String      @default("#000000")
+    createdAt   DateTime    @default(now())
+    userId      Int
+    roomId      Int 
+    user        User        @relation(fields: [userId], references: [id])
+    room        Room        @relation(fields: [roomId], references: [id])
+    @@index([roomId, id])
 }

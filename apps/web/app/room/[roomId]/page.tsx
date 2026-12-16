@@ -34,7 +34,7 @@ const ChatRoom = () => {
     const [connected, setConnected] = useState(false);
     const params = useParams<{ roomId: string }>();
 
-    //auto scroll
+    //scroll to bottom
     const bottomRef = useRef<HTMLDivElement>(null);
 
     const wsRef = useRef<WebSocket | null>(null);
