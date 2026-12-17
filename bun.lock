@@ -67,6 +67,7 @@
       "name": "ws-backend",
       "dependencies": {
         "@repo/backend-common": "workspace:*",
+        "@repo/common": "*",
         "@repo/db": "*",
         "@repo/typescript-config": "workspace:*",
         "@types/jsonwebtoken": "^9.0.10",

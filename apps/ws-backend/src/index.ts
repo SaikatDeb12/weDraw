@@ -2,7 +2,7 @@ import WebSocket, { WebSocketServer } from "ws";
 import jwt from "jsonwebtoken";
 import { env } from "@repo/backend-common/config";
 import { db } from "@repo/db";
-const wss = new WebSocketServer({ port: 8001 });
+import { wsIncomingSchema } from "@repo/common/types";
 
 // format of the user's data
 // const user = [
@@ -16,19 +16,12 @@ const wss = new WebSocketServer({ port: 8001 });
 //          ws : socketId
 //      }
 // ]
+const wss = new WebSocketServer({ port: 8001 });
 
 interface Users {
     userId: number;
     rooms: number[];
     ws: WebSocket;
-}
-
-type operationType = "join-room" | "leave-room" | "chat";
-
-interface IncomingData {
-    type: operationType;
-    roomId: number;
-    message?: string;
 }
 
 const users: Users[] = [];
@@ -46,6 +39,18 @@ function checkIsAuthenticated(token: string): number | null {
         return null;
     }
 }
+
+const broadcast = (roomId: number, payload: object) => {
+    const text = JSON.stringify(payload);
+    users.forEach((user) => {
+        if (
+            user.rooms.includes(roomId) &&
+            user.ws.readyState == WebSocket.OPEN
+        ) {
+            user.ws.send(text);
+        }
+    });
+};
 
 wss.on("connection", (ws, request) => {
     // first thing : extract token and check if they are login
@@ -83,57 +88,99 @@ wss.on("connection", (ws, request) => {
     });
 
     // data : {type : "join-room", roomId : 123}
-    ws.on("message", async (data) => {
-        // TODO: check for the format of the incoming data
+    ws.on("message", async (response) => {
         try {
-            const parsedData: IncomingData = JSON.parse(data.toString());
+            const { success, error, data } = wsIncomingSchema.safeParse(
+                JSON.parse(response.toString()),
+            );
+            if (!success) {
+                console.log("invalid message schema: ", error);
+                return;
+            }
+            const msg = data;
             const validUser = users.find((user) => user.ws === ws);
             if (!validUser) {
                 console.log("unauthorized user");
                 return;
             }
 
-            if (parsedData.type === "join-room") {
-                const roomId = Number(parsedData.roomId);
+            if (msg.type === "join-room") {
+                const roomId = Number(msg.roomId);
 
                 if (!validUser.rooms.includes(roomId)) {
                     validUser.rooms.push(roomId);
                 }
-
                 ws.send(JSON.stringify({ type: "joined", roomId }));
             }
 
-            if (parsedData.type === "leave-room") {
-                const roomId = parsedData.roomId;
+            if (msg.type === "leave-room") {
                 validUser.rooms = validUser.rooms.filter(
-                    (room) => room !== roomId,
+                    (room) => room !== msg.roomId,
                 );
-                ws.send(`left the room with id : ${roomId}`);
-                console.log("user details", validUser.userId, validUser.rooms);
+                ws.send(`left the room with id : ${msg.roomId}`);
+                return;
             }
 
-            if (parsedData.type == "chat") {
-                const roomId = Number(parsedData.roomId);
-                const message = parsedData.message?.trim();
+            if (!validUser.rooms.includes(msg.roomId)) {
+                return;
+            }
 
-                if (!message || !validUser.rooms.includes(roomId)) return;
+            if (msg.type == "chat") {
+                const roomId = Number(msg.roomId);
+                const message = msg.message?.trim();
 
                 const savedChat = await db.orm.public.Chat.create({
                     userId: validUser.userId,
-                    roomId,
-                    message,
+                    roomId: roomId,
+                    message: message,
                 });
 
-                users.forEach((user) => {
-                    if (user.rooms.includes(roomId)) {
-                        user.ws.send(
-                            JSON.stringify({
-                                type: "chat",
-                                roomId,
-                                chat: savedChat,
-                            }),
-                        );
-                    }
+                broadcast(roomId, {
+                    type: "chat",
+                    roomId: roomId,
+                    chat: savedChat,
+                });
+
+                // users.forEach((user) => {
+                //     if (user.rooms.includes(roomId)) {
+                //         user.ws.send(
+                //             JSON.stringify({
+                //                 type: "chat",
+                //                 roomId,
+                //                 chat: savedChat,
+                //             }),
+                //         );
+                //     }
+                // });
+            }
+            if (msg.type === "add-shape") {
+                const saved = await db.orm.public.Shape.create({
+                    userId: validUser.userId,
+                    roomId: msg.roomId,
+                    type: msg.shape.type,
+                    data: msg.shape.data,
+                    color: msg.shape.color,
+                });
+                broadcast(msg.roomId, {
+                    type: "shape-added",
+                    roomId: msg.roomId,
+                    shape: saved,
+                });
+            }
+
+            if (msg.type === "delete-shape") {
+                // any user in the room can delete any shape in that room
+                const shape = await db.orm.public.Shape.where({
+                    id: msg.shapeId,
+                    roomId: msg.roomId,
+                }).first();
+                if (!shape) return;
+
+                await db.orm.public.Shape.where({ id: msg.shapeId }).delete();
+                broadcast(msg.roomId, {
+                    type: "shape-deleted",
+                    roomId: msg.roomId,
+                    shapeId: msg.shapeId,
                 });
             }
         } catch (error) {
