@@ -26,7 +26,12 @@ const responseSchema = z.object({
 
 export type ResponseType = z.infer<typeof responseSchema>;
 
-const shapeType = z.enum(["rect", "circle", "line", "pencil"]);
+// no need of types, single type/literal in every line
+// const shapeType = z.literal(["rect", "circle", "line", "pencil"]);
+
+// no enums
+// const shapeType = z.enums(["rect", "circle", "line", "pencil"]);
+
 const color = z.string();
 const coord = z.number().min(-5000).max(5000);
 const unit = z.number().min(0).max(5000);
@@ -34,28 +39,28 @@ const unit = z.number().min(0).max(5000);
 export const shapeInputSchema = z.discriminatedUnion("type", [
     // rectangle
     z.object({
-        type: shapeType,
+        type: z.literal("rect"),
         color: color,
         data: z.object({ x: coord, y: coord, l: unit, b: unit }),
     }),
 
     //circle
     z.object({
-        type: shapeType,
+        type: z.literal("circle"),
         color: color,
         data: z.object({ x: coord, y: coord, r: coord }),
     }),
 
     // line
     z.object({
-        type: shapeType,
+        type: z.literal("line"),
         color: color,
         data: z.object({ x1: coord, y1: coord, x2: coord, y2: coord }),
     }),
 
     //pencil :
     z.object({
-        type: shapeType,
+        type: z.literal("pencil"),
         color: color,
         data: z.object({
             points: z
