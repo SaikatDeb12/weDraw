@@ -9,7 +9,7 @@ export const shapeController = {
                 return res.status(400).json({ message: "invalid room id" });
             }
             const shapes = await db.orm.public.Shape.where({ roomId })
-                .orderBy([(s) => s.id.asc()])
+                .orderBy([(shape) => shape.id.asc()])
                 .all();
             return res.status(200).json({ message: "fetched shapes", shapes });
         } catch (error) {
