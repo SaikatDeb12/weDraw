@@ -105,7 +105,6 @@ wss.on("connection", (ws, request) => {
             }
 
             if (msg.type === "join-room") {
-                console.log("inside join");
                 const roomId = Number(msg.roomId);
 
                 if (!validUser.rooms.includes(roomId)) {
@@ -115,7 +114,6 @@ wss.on("connection", (ws, request) => {
             }
 
             if (msg.type === "leave-room") {
-                console.log("inside leave");
                 validUser.rooms = validUser.rooms.filter(
                     (room) => room !== msg.roomId,
                 );
@@ -128,7 +126,6 @@ wss.on("connection", (ws, request) => {
             }
 
             if (msg.type == "chat") {
-                console.log("inside chat");
                 const roomId = Number(msg.roomId);
                 const message = msg.message?.trim();
 
@@ -157,7 +154,6 @@ wss.on("connection", (ws, request) => {
                 // });
             }
             if (msg.type === "add-shape") {
-                console.log("inside add shape");
                 const saved = await db.orm.public.Shape.create({
                     userId: validUser.userId,
                     roomId: msg.roomId,
@@ -173,7 +169,6 @@ wss.on("connection", (ws, request) => {
             }
 
             if (msg.type === "delete-shape") {
-                console.log("inside delete");
                 // any user in the room can delete any shape in that room
                 const shape = await db.orm.public.Shape.where({
                     id: msg.shapeId,
